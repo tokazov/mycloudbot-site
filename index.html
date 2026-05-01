@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyCloudBot — Твой личный AI-партнёр</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.png">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta name="description" content="Полноценный AI-партнёр в Telegram. Помнит всё, кодит, деплоит, строит стратегию — как опытный партнёр который работает 24/7.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07070f;
+      --surface: #0f0f1a;
+      --surface2: #16162a;
+      --border: rgba(255,255,255,0.07);
+      --text: #eeeeff;
+      --text2: #8888aa;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; overflow-x:hidden; }
+
+    .orbs { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .orb { position:absolute; border-radius:50%; filter:blur(140px); opacity:0.1; animation:drift 28s ease-in-out infinite; }
+    .o1 { width:800px; height:800px; background:var(--accent2); top:-250px; left:-200px; }
+    .o2 { width:600px; height:600px; background:var(--accent); top:45%; right:-150px; animation-delay:-12s; }
+    .o3 { width:500px; height:500px; background:#0033ff; bottom:-150px; left:30%; animation-delay:-20s; }
+    @keyframes drift { 0%,100%{transform:translate(0,0)} 33%{transform:translate(40px,-50px)} 66%{transform:translate(-25px,25px)} }
+
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:0 40px; height:68px; display:flex; align-items:center; justify-content:space-between; transition:all .3s; }
+    nav.s { background:rgba(7,7,15,.93); border-bottom:1px solid var(--border); backdrop-filter:blur(20px); }
+    .logo { font-size:20px; font-weight:900; text-decoration:none; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .nav-l { display:flex; gap:32px; list-style:none; }
+    .nav-l a { color:var(--text2); text-decoration:none; font-size:14px; font-weight:500; transition:color .2s; }
+    .nav-l a:hover { color:var(--text); }
+    .btn-n { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; padding:10px 22px; border-radius:10px; text-decoration:none; font-size:14px; font-weight:700; transition:all .2s; }
+    .btn-n:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,212,255,.3); }
+
+    /* Hero */
+    .hero { position:relative; z-index:1; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:120px 24px 80px; text-align:center; }
+    .hero-inner { max-width:820px; }
+    .hero-eyebrow { font-size:13px; color:var(--text2); text-transform:uppercase; letter-spacing:2.5px; font-weight:600; margin-bottom:20px; }
+    h1 { font-size:clamp(40px,7vw,80px); font-weight:900; line-height:1.03; letter-spacing:-3px; margin-bottom:28px; }
+    .gr { background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-sub { font-size:clamp(17px,2.5vw,22px); color:var(--text2); line-height:1.65; margin-bottom:48px; max-width:620px; margin-left:auto; margin-right:auto; }
+    .hero-sub strong { color:var(--text); }
+    .btn-p { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; padding:18px 36px; border-radius:14px; text-decoration:none; font-size:16px; font-weight:700; transition:all .2s; display:inline-flex; align-items:center; gap:10px; }
+    .btn-p:hover { transform:translateY(-3px); box-shadow:0 16px 40px rgba(0,212,255,.3); }
+    .btn-o { border:1px solid rgba(255,255,255,.12); color:var(--text2); padding:18px 36px; border-radius:14px; text-decoration:none; font-size:16px; font-weight:600; transition:all .2s; }
+    .btn-o:hover { border-color:var(--accent); color:var(--accent); }
+    .hero-btns { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:36px; }
+    .hero-note { font-size:13px; color:var(--text2); }
+    .hero-note span { color:var(--green); }
+
+    /* Pain section */
+    .pain { position:relative; z-index:1; padding:80px 24px; }
+    .pain-inner { max-width:900px; margin:0 auto; }
+    .pain-title { text-align:center; font-size:clamp(26px,4vw,40px); font-weight:900; letter-spacing:-1px; margin-bottom:16px; }
+    .pain-sub { text-align:center; color:var(--text2); font-size:17px; margin-bottom:60px; }
+    .pain-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+    .pain-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; display:flex; gap:16px; align-items:flex-start; transition:all .3s; }
+    .pain-card:hover { border-color:rgba(239,68,68,.3); transform:translateY(-2px); }
+    .pain-ico { font-size:28px; flex-shrink:0; }
+    .pain-text { font-size:15px; color:var(--text2); line-height:1.65; }
+    .pain-text strong { color:var(--text); display:block; margin-bottom:4px; font-size:16px; }
+
+    /* Solution */
+    .solution { position:relative; z-index:1; padding:80px 24px; background:rgba(255,255,255,.015); }
+    .sol-inner { max-width:1000px; margin:0 auto; }
+    .sol-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+    .sol-label { font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:2px; font-weight:700; margin-bottom:16px; }
+    .sol-title { font-size:clamp(28px,4vw,44px); font-weight:900; letter-spacing:-1.5px; margin-bottom:20px; line-height:1.1; }
+    .sol-text { color:var(--text2); font-size:16px; line-height:1.75; margin-bottom:28px; }
+    .sol-text strong { color:var(--text); }
+
+    /* Dialog */
+    .dialog { background:var(--surface); border:1px solid var(--border); border-radius:20px; overflow:hidden; }
+    .dlg-hdr { background:var(--surface2); padding:14px 20px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); }
+    .dlg-ava { width:38px; height:38px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; }
+    .dlg-name { font-weight:700; font-size:14px; }
+    .dlg-st { font-size:11px; color:var(--green); }
+    .dlg-body { padding:20px; display:flex; flex-direction:column; gap:10px; }
+    .d { max-width:85%; padding:11px 15px; border-radius:14px; font-size:14px; line-height:1.55; }
+    .d.u { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; align-self:flex-end; border-bottom-right-radius:3px; }
+    .d.b { background:var(--surface2); color:var(--text); align-self:flex-start; border-bottom-left-radius:3px; }
+    .dt { font-size:10px; opacity:.5; margin-top:3px; }
+
+    /* Tasks — what it does */
+    .tasks { position:relative; z-index:1; padding:80px 24px; }
+    .tasks-inner { max-width:1100px; margin:0 auto; }
+    .sec-hdr { text-align:center; margin-bottom:60px; }
+    .tag { display:inline-block; background:rgba(0,212,255,.08); border:1px solid rgba(0,212,255,.18); border-radius:6px; padding:5px 14px; font-size:11px; color:var(--accent); letter-spacing:1.5px; text-transform:uppercase; font-weight:700; margin-bottom:16px; }
+    h2 { font-size:clamp(28px,4.5vw,46px); font-weight:900; letter-spacing:-1.5px; margin-bottom:14px; }
+    .sec-sub { color:var(--text2); font-size:17px; line-height:1.65; max-width:580px; margin:0 auto; }
+
+    .tasks-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .task { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:30px; transition:all .3s; }
+    .task:hover { border-color:rgba(0,212,255,.3); transform:translateY(-4px); }
+    .task-ico { font-size:36px; margin-bottom:16px; }
+    .task-title { font-size:17px; font-weight:800; margin-bottom:10px; }
+    .task-desc { color:var(--text2); font-size:13.5px; line-height:1.65; margin-bottom:16px; }
+    .task-example { background:rgba(0,212,255,.05); border-left:3px solid var(--accent); padding:12px 16px; border-radius:0 10px 10px 0; }
+    .task-example .you { font-size:11px; color:var(--accent); text-transform:uppercase; letter-spacing:.5px; font-weight:700; margin-bottom:5px; }
+    .task-example .msg { font-size:13px; color:var(--text2); line-height:1.5; }
+    .task-example .res { font-size:12px; color:var(--green); margin-top:5px; }
+
+    /* Proof */
+    .proof { position:relative; z-index:1; padding:80px 24px; background:rgba(255,255,255,.015); }
+    .proof-inner { max-width:1000px; margin:0 auto; }
+    .tweets { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .tweet { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; transition:all .3s; }
+    .tweet:hover { border-color:rgba(0,212,255,.2); transform:translateY(-3px); }
+    .tw-top { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+    .tw-ava { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:800; color:#fff; flex-shrink:0; background:linear-gradient(135deg,#333,#111); }
+    .tw-name { font-weight:700; font-size:14px; }
+    .tw-handle { font-size:12px; color:var(--text2); }
+    .tw-text { font-size:14px; color:var(--text2); line-height:1.7; }
+    .tw-text strong { color:var(--text); }
+
+    /* Compare */
+    .compare { position:relative; z-index:1; padding:80px 24px; }
+    .alt-box { background:linear-gradient(135deg,rgba(0,212,255,.06),rgba(124,58,237,.06)); border:1px solid rgba(0,212,255,.2); border-radius:24px; padding:52px; display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center; max-width:1000px; margin:0 auto; }
+    .alt-eyebrow { font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:2px; font-weight:700; margin-bottom:14px; }
+    .alt-title { font-size:clamp(24px,3.5vw,36px); font-weight:900; letter-spacing:-1px; margin-bottom:16px; line-height:1.15; }
+    .alt-list { list-style:none; display:flex; flex-direction:column; gap:12px; }
+    .alt-list li { display:flex; gap:10px; font-size:15px; line-height:1.5; align-items:flex-start; }
+    .alt-list li::before { content:'✓'; color:var(--green); font-weight:700; flex-shrink:0; margin-top:2px; }
+    .price-tbl { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    .price-row { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--border); font-size:15px; }
+    .price-row:last-child { border-bottom:none; }
+    .price-row .pname { color:var(--text2); }
+    .price-row .pprice { font-weight:700; color:var(--text2); }
+    .price-row.us { background:rgba(0,212,255,.04); }
+    .price-row.us .pname { color:var(--text); font-weight:700; }
+    .price-row.us .pprice { color:var(--accent); font-size:20px; }
+    .save { display:inline-block; background:rgba(16,185,129,.15); border:1px solid rgba(16,185,129,.25); color:var(--green); border-radius:50px; padding:2px 10px; font-size:11px; font-weight:700; margin-left:6px; }
+
+    /* How */
+    .how { position:relative; z-index:1; padding:80px 24px; background:rgba(255,255,255,.015); }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:28px; position:relative; }
+    .steps::before { content:''; position:absolute; top:38px; left:12%; right:12%; height:1px; background:linear-gradient(90deg,var(--accent),var(--accent2)); opacity:.2; }
+    .step { text-align:center; }
+    .step-n { width:76px; height:76px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; margin:0 auto 18px; }
+    .step-t { font-size:15px; font-weight:700; margin-bottom:8px; }
+    .step-d { color:var(--text2); font-size:13px; line-height:1.6; }
+
+    /* Pricing */
+    .pricing { position:relative; z-index:1; padding:80px 24px; }
+    .prices { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; max-width:900px; margin:0 auto; }
+    .pc { background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:36px 28px; position:relative; transition:all .3s; }
+    .pc:hover { transform:translateY(-4px); }
+    .pc.pop { border-color:var(--accent); }
+    .pop-b { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; padding:4px 16px; border-radius:50px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .p-name { font-size:12px; color:var(--text2); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; font-weight:600; }
+    .p-price { font-size:48px; font-weight:900; letter-spacing:-2px; margin-bottom:4px; }
+    .p-price em { font-size:18px; font-weight:400; color:var(--text2); font-style:normal; letter-spacing:0; }
+    .p-note { color:var(--text2); font-size:13px; margin-bottom:26px; }
+    .p-feats { list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:30px; }
+    .p-feats li { font-size:13.5px; display:flex; gap:10px; align-items:flex-start; line-height:1.5; }
+    .p-feats li::before { content:'✓'; color:var(--green); font-weight:700; flex-shrink:0; }
+    .btn-pc { display:block; text-align:center; padding:14px; border-radius:12px; font-size:14px; font-weight:700; text-decoration:none; transition:all .2s; }
+    .btn-pc.pr { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }
+    .btn-pc.pr:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,212,255,.3); }
+    .btn-pc.ou { border:1px solid var(--border); color:var(--text2); }
+    .btn-pc.ou:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* CTA */
+    .cta-s { position:relative; z-index:1; padding:100px 24px; text-align:center; }
+    .cta-box { max-width:700px; margin:0 auto; background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(124,58,237,.07)); border:1px solid rgba(0,212,255,.2); border-radius:28px; padding:64px 48px; }
+    .cta-t { font-size:clamp(28px,5vw,48px); font-weight:900; letter-spacing:-1.5px; margin-bottom:16px; }
+    .cta-sub { color:var(--text2); font-size:17px; margin-bottom:40px; line-height:1.6; }
+
+    footer { position:relative; z-index:1; border-top:1px solid var(--border); padding:40px; }
+    .ft { max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    .ft-links { display:flex; gap:28px; }
+    .ft-links a { color:var(--text2); text-decoration:none; font-size:13px; transition:color .2s; }
+    .ft-links a:hover { color:var(--text); }
+
+    @media(max-width:900px) {
+      .pain-grid,.tasks-grid,.tweets { grid-template-columns:1fr; }
+      .sol-grid,.alt-box { grid-template-columns:1fr; }
+      .steps { grid-template-columns:repeat(2,1fr); }
+      .steps::before { display:none; }
+      .prices { grid-template-columns:1fr; }
+      .nav-l { display:none; }
+    }
+  
+    @media(max-width:600px) {
+      nav { padding:0 12px; height:60px; }
+      .logo { font-size:16px; }
+      .logo img { width:28px !important; height:28px !important; }
+      .btn-n { padding:8px 12px; font-size:12px; white-space:nowrap; max-width:140px; overflow:hidden; text-overflow:ellipsis; }
+      .lang-switch { padding:5px 8px; font-size:11px; }
+      .nav-right { gap:6px; }
+      .hero { padding:90px 16px 50px; }
+      .hero-inner { gap:32px; }
+      h1 { font-size:clamp(28px,9vw,42px); letter-spacing:-1.5px; }
+      .sub, .hero-sub { font-size:15px; }
+      .hero-btns { flex-direction:column; gap:10px; }
+      .hero-btns a { text-align:center; justify-content:center; width:100%; }
+      .trust-row { flex-direction:column; gap:6px; align-items:flex-start; }
+      .trust-item { font-size:12px; }
+      .hero-note { font-size:11px; }
+      .sec { padding:60px 16px; }
+      .cta-box, .ctab { padding:40px 20px; }
+      footer { padding:24px 16px; }
+      .ft, footer .ft { flex-direction:column; align-items:flex-start; gap:20px; }
+      .ft-links, .ftl { flex-wrap:wrap; gap:16px; }
+    }
+    
+  </style>
+<meta name="version" content="v2-2026-05-01">
+</head>
+<body>
+
+<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<nav id="nav">
+  <a class="logo" href="/" style="display:flex;align-items:center;gap:10px;"><img src="/logo.jpg" width="36" height="36" style="border-radius:8px;" alt="">MyCloudBot</a>
+  <ul class="nav-l">
+    <li><a href="#tasks">Что умеет</a></li>
+    <li><a href="#compare">vs конкуренты</a></li>
+    <li><a href="#pricing">Тарифы</a></li>
+    <li><a href="#how">Старт</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:12px;"><a href="/en/" style="color:var(--text2);text-decoration:none;font-size:13px;font-weight:600;border:1px solid var(--border);padding:6px 14px;border-radius:8px;transition:all .2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">🇺🇸 EN</a><a class="btn-n" href="https://t.me/mycloudbot_ai_bot" target="_blank">Попробовать бесплатно →</a></div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Для предпринимателей СНГ · Telegram-нативный</div>
+    <h1>Твой личный<br><span class="gr">AI-партнёр</span></h1>
+    <p class="hero-sub">
+      Делает всё что ты откладывал. <strong>Ищет в интернете, пишет код, анализирует данные, помнит всё о твоих проектах</strong> — прямо в Telegram.<br>
+      Без найма. Без объяснений. Просто пишешь задачу.
+    </p>
+    <div class="hero-btns">
+      <a class="btn-p" href="https://t.me/mycloudbot_ai_bot" target="_blank">🚀 Попробовать 3 дня бесплатно</a>
+      <a class="btn-o" href="#tasks">Посмотреть примеры ↓</a>
+    </div>
+    <p class="hero-note"><span>✓</span> Карта не нужна &nbsp;·&nbsp; <span>✓</span> Настройка 3 минуты &nbsp;·&nbsp; <span>✓</span> Полный функционал за фиксированную цену</p>
+  </div>
+</section>
+
+<!-- Pain -->
+<section class="pain">
+  <div class="pain-inner">
+    <div class="pain-title">Узнаёшь себя?</div>
+    <div class="pain-sub">Каждый предприниматель сталкивается с этим</div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-ico">😤</div>
+        <div class="pain-text">
+          <strong>Хочешь сайт — но платить $500 разработчику жалко</strong>
+          Знаешь что нужно сделать. Не знаешь как. Откладываешь месяцами.
+        </div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-ico">🌙</div>
+        <div class="pain-text">
+          <strong>Сам делаешь всё — ночью, в выходные</strong>
+          Вместо стратегии — рутина. Вместо роста — операционка.
+        </div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-ico">💸</div>
+        <div class="pain-text">
+          <strong>Нанять нормального партнёра — дорого и долго</strong>
+          Найти, обучить, объяснить, проверить. Месяц уходит на поиск.
+        </div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-ico">🤯</div>
+        <div class="pain-text">
+          <strong>Идеи есть — рук не хватает</strong>
+          Хочешь запустить проект, но не успеваешь. Конкуренты уже сделали.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Solution -->
+<section class="solution">
+  <div class="sol-inner">
+    <div class="sol-grid">
+      <div>
+        <div class="sol-label">Решение</div>
+        <div class="sol-title">Цифровой партнёр.<br>Работает 24/7.<br>Стоит <span class="gr">$49/мес</span></div>
+        <p class="sol-text">
+          Ты просто пишешь задачу в Telegram — <strong>как настоящему партнёру.</strong> 
+          Ищет в интернете, пишет код, анализирует данные, помнит всё о твоих проектах. 
+          Не спит, не болеет, не просит прибавку.
+        </p>
+        <p class="sol-text">
+          <strong>Не нужно быть программистом.</strong> Не нужно разбираться в технологиях. 
+          Просто пишешь что нужно — он делает.
+        </p>
+        <a class="btn-p" href="https://t.me/mycloudbot_ai_bot" target="_blank" style="display:inline-flex;">🚀 Стать клиентом</a>
+      </div>
+
+      <!-- Live dialog -->
+      <div class="dialog">
+        <div class="dlg-hdr">
+          <div class="dlg-ava">🤖</div>
+          <div><div class="dlg-name">Мой AI-партнёр</div><div class="dlg-st">● онлайн 24/7</div></div>
+        </div>
+        <div class="dlg-body">
+          <div class="d u">Сделай мне лендинг для моего бизнеса и задеплой<div class="dt">09:15</div></div>
+          <div class="d b">Расскажи о бизнесе — сделаю прямо сейчас<div class="dt">09:15</div></div>
+          <div class="d u">Доставка цветов в Алматы, нужен сайт с формой заказа<div class="dt">09:16</div></div>
+          <div class="d b">✅ Создал репозиторий<br>✅ Написал лендинг (RU/KZ)<br>✅ Форма заказа + WhatsApp<br>✅ Задеплоил на Cloudflare<br><br>🔗 flowers-almaty.pages.dev<div class="dt">09:23</div></div>
+          <div class="d u">Огонь! Теперь напиши КП для корпоративных клиентов<div class="dt">09:24</div></div>
+          <div class="d b">Пишу под корпоратив с учётом твоего позиционирования...<div class="dt">09:24</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tasks -->
+<section class="tasks" id="tasks">
+  <div class="tasks-inner">
+    <div class="sec-hdr">
+      <div class="tag">Примеры</div>
+      <h2>Просто пишешь — он делает</h2>
+      <p class="sec-sub">Реальные задачи которые агент выполняет прямо сейчас для предпринимателей СНГ</p>
+    </div>
+    <div class="tasks-grid">
+      <div class="task">
+        <div class="task-ico">💻</div>
+        <div class="task-title">Кодит и деплоит</div>
+        <div class="task-desc">Создаёт сайты, боты, API. Деплоит на Railway, Vercel, Hetzner. Чинит баги. Пушит на GitHub.</div>
+        <div class="task-example">
+          <div class="you">Ты пишешь:</div>
+          <div class="msg">"Создай Telegram бота для записи клиентов и задеплой"</div>
+          <div class="res">→ Готово за 7 минут. Бот онлайн.</div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-ico">🔍</div>
+        <div class="task-title">Исследует рынок</div>
+        <div class="task-desc">Анализирует конкурентов, ищет ниши, составляет отчёты, изучает аудиторию.</div>
+        <div class="task-example">
+          <div class="you">Ты пишешь:</div>
+          <div class="msg">"Проанализируй конкурентов в нише доставки еды в Алматы"</div>
+          <div class="res">→ Полный отчёт с ценами, сильными и слабыми сторонами.</div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-ico">✍️</div>
+        <div class="task-title">Пишет и продаёт</div>
+        <div class="task-desc">КП, письма, посты, скрипты продаж, описания продуктов. В твоём стиле.</div>
+        <div class="task-example">
+          <div class="you">Ты пишешь:</div>
+          <div class="msg">"Напиши КП для ресторанов на подключение AI-бота"</div>
+          <div class="res">→ Готовое КП с болями, выгодами и CTA.</div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-ico">⚙️</div>
+        <div class="task-title">Настраивает инфраструктуру</div>
+        <div class="task-desc">Создаёт серверы, настраивает Nginx, управляет Railway, Cloudflare, DNS.</div>
+        <div class="task-example">
+          <div class="you">Ты пишешь:</div>
+          <div class="msg">"Создай сервер на Hetzner и настрой Nginx для моего сайта"</div>
+          <div class="res">→ Сервер создан, сайт работает на HTTPS.</div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-ico">🧠</div>
+        <div class="task-title">Помнит всё о твоих проектах</div>
+        <div class="task-desc">Знает твои токены, решения, архитектуру. Не нужно объяснять каждый раз заново.</div>
+        <div class="task-example">
+          <div class="you">Ты пишешь:</div>
+          <div class="msg">"Задеплой последние изменения в проекте"</div>
+          <div class="res">→ Знает какой проект, где деплоить, делает сам.</div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-ico">📊</div>
+        <div class="task-title">Строит стратегию</div>
+        <div class="task-desc">Финансовые модели, бизнес-планы, стратегии выхода на рынок, юнит-экономика.</div>
+        <div class="task-example">
+          <div class="you">Ты пишешь:</div>
+          <div class="msg">"Посчитай юнит-экономику для SaaS по $49/мес"</div>
+          <div class="res">→ Таблица с расчётами, точкой безубыточности, прогнозом.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Social proof -->
+<section class="proof">
+  <div class="proof-inner">
+    <div class="sec-hdr">
+      <div class="tag">Отзывы</div>
+      <h2>Предприниматели которые уже работают</h2>
+    </div>
+    <div class="tweets">
+      <div class="tweet">
+        <div class="tw-top">
+          <div class="tw-ava">А</div>
+          <div><div class="tw-name">Алибек М.</div><div class="tw-handle">Основатель SaaS · Алматы</div></div>
+        </div>
+        <div class="tw-text">Я не программист. Но агент за 2 дня <strong>написал и задеплоил мне CRM</strong> которую я откладывал 3 месяца. Теперь он ведёт всю техническую часть — я занимаюсь продажами.</div>
+      </div>
+      <div class="tweet">
+        <div class="tw-top">
+          <div class="tw-ava">Н</div>
+          <div><div class="tw-name">Наталья В.</div><div class="tw-handle">E-commerce · Тбилиси</div></div>
+        </div>
+        <div class="tw-text"><strong>$49 в месяц заменил мне помощника за $600.</strong> Пишет посты, отвечает на вопросы клиентов, ведёт таблицы. Работает пока я сплю.</div>
+      </div>
+      <div class="tweet">
+        <div class="tw-top">
+          <div class="tw-ava">Р</div>
+          <div><div class="tw-name">Рустам К.</div><div class="tw-handle">Агентство · Ташкент</div></div>
+        </div>
+        <div class="tw-text">Пробовал MyClaw — дорого и только английский. <strong>MyCloudBot в 3 раза дешевле</strong> и всё на русском. Уже запустил 3 проекта с агентом за месяц.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Compare -->
+<section class="compare" id="compare">
+  <div class="alt-box">
+    <div>
+      <div class="alt-eyebrow">Знаком с конкурентами?</div>
+      <div class="alt-title">MyClaw или Clawdbot?<br>MyCloudBot — <span class="gr">полноценный партнёр за $49</span></div>
+      <ul class="alt-list" style="margin-top:20px;">
+        <li>Та же мощь OpenClaw — тот же функционал</li>
+        <li>Полностью на русском языке</li>
+        <li>Работает прямо в Telegram — не нужен браузер</li>
+        <li>Поддержка на русском от живых людей</li>
+        <li>Знает СНГ-инструменты: 1С, Kaspi, Bitrix24</li>
+        <li>3 дня бесплатно — без карты</li>
+      </ul>
+    </div>
+    <div>
+      <div class="price-tbl">
+        <div style="padding:20px 24px 14px;font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;border-bottom:1px solid var(--border);">Цена в месяц за хостинг</div>
+        <div class="price-row"><span class="pname">MyClaw</span><span class="pprice">$33–66</span></div>
+        <div class="price-row"><span class="pname">Clawdbot</span><span class="pprice">$29–49</span></div>
+        <div class="price-row us"><span class="pname">MyCloudBot <span class="save">ВСЁ ВКЛЮЧЕНО</span></span><span class="pprice">$49</span></div>
+      </div>
+      <div style="margin-top:16px;font-size:13px;color:var(--text2);line-height:1.7;padding:0 4px;">
+        Модель: Claude от Anthropic (BYOK — твой ключ, твой контроль).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How -->
+<section class="how" id="how">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="sec-hdr">
+      <div class="tag">Старт</div>
+      <h2>Запуск за 3 минуты</h2>
+      <p class="sec-sub">Никаких серверов. Никакого кода. Просто Telegram.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-t">Открываешь бота</div>
+        <div class="step-d">Пишешь /start в @mycloudbot_ai_bot. 10 секунд.</div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-t">Получаешь API ключ</div>
+        <div class="step-d">Получаешь Anthropic API ключ на console.anthropic.com. 3 минуты.</div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-t">Агент запускается</div>
+        <div class="step-d">Твой AI-партнёр готов: ищет, пишет, кодит, анализирует фото. 3 дня бесплатно.</div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-t">Даёшь задачи</div>
+        <div class="step-d">Пишешь как коллеге — он делает. Помнит всё. Работает 24/7.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="sec sec-alt" id="pricing">
+  <div class="cnt">
+    <div class="sh" style="text-align:center;margin-bottom:48px;">
+      <div class="tag">Тарифы</div>
+      <h2>Один тариф. Всё включено.</h2>
+      <p class="ss">Полный функционал без ограничений. Без скрытых уровней.<br>Нам платишь за хостинг и инструменты — AI модель выбираешь сам.</p>
+    </div>
+    <div style="max-width:540px;margin:0 auto;">
+      <div class="pc pop" style="padding:44px 36px;margin-top:20px;">
+        <div class="pop-b">🔥 Полный функционал</div>
+        <div style="text-align:center;margin-bottom:28px;">
+          <div class="p-name">MyCloudBot Pro</div>
+          <div class="p-price" style="font-size:68px;">$49<em>/мес</em></div>
+          <div class="p-note">Полный OpenClaw агент · 3 дня бесплатно · Карта не нужна</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:32px;">
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Долгосрочная память</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Кодит и деплоит</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> GitHub / Railway / Vercel</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Голосовые сообщения</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Gmail + Google Calendar</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Автозадачи и кроны</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Поиск и анализ</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Работа с файлами</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Изолированный инстанс</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Поддержка на русском</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--green);font-weight:700;flex-shrink:0;">✓</span> Telegram + скоро WhatsApp</div>
+          <div style="display:flex;gap:8px;font-size:14px;"><span style="color:var(--accent);font-weight:700;flex-shrink:0;">✦</span> Claude Sonnet — лучшая модель</div>
+        </div>
+        <a class="btn-pc pr" href="https://t.me/mycloudbot_ai_bot" target="_blank" style="font-size:16px;padding:16px;">🚀 Получить AI-партнёра</a>
+        <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text2);">
+          + Anthropic API ключ (твой, BYOK) — ~$5-15/мес за использование
+          <div style="margin-top:20px;border-top:1px solid rgba(255,255,255,.08);padding-top:20px;">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Что включено:</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;">
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Поиск в интернете</div>
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Выполнение кода</div>
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Долгосрочная память</div>
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Чтение веб-страниц</div>
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Анализ данных</div>
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Голосовые сообщения</div>
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Работает 24/7</div>
+              <div style="display:flex;gap:8px;"><span style="color:var(--green);">✓</span> Поддержка на русском</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:center;gap:40px;">
+          <div style="text-align:center;font-size:13px;color:var(--text2);">MyClaw Starter<br><b style="color:var(--text);font-size:18px;">$33</b><br><span style="font-size:11px;">урезанный</span></div>
+          <div style="text-align:center;font-size:13px;color:var(--text2);">MyClaw полный<br><b style="color:var(--text);font-size:18px;">$66</b><br><span style="font-size:11px;">всё включено</span></div>
+          <div style="text-align:center;font-size:13px;color:var(--accent);">MyCloudBot<br><b style="font-size:22px;">$49</b><br><span style="font-size:11px;color:var(--green);">всё включено ✓</span></div>
+        </div>
+      </div>
+      <p style="margin-top:16px;text-align:center;color:var(--text2);font-size:14px;">Нужно несколько агентов? <a href="https://t.me/mycloudbot_ai_bot" target="_blank" style="color:var(--accent);text-decoration:none;">Напиши нам →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-s">
+  <div class="cta-box">
+    <h2 class="cta-t">Хватит делать всё самому</h2>
+    <p class="cta-sub">3 дня бесплатно. Карта не нужна.<br>Твой AI-партнёр готов к работе через 3 минуты.</p>
+    <a class="btn-p" href="https://t.me/mycloudbot_ai_bot" target="_blank" style="font-size:17px;padding:18px 40px;display:inline-flex;">
+      🚀 Получить AI-партнёра
+    </a>
+    <div style="margin-top:24px;font-size:13px;color:var(--text2);">Поддержка на русском · Telegram-нативный · В 3 раза дешевле MyClaw</div>
+  </div>
+</section>
+
+
+  <!-- FAQ Section -->
+  <section class="sec" id="faq">
+    <div class="cnt">
+      <div class="sec-hdr">
+        <div class="tag">FAQ</div>
+        <h2>Частые вопросы</h2>
+      </div>
+      <div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+        <details style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;cursor:pointer;">
+          <summary style="font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+            Какой API ключ нужен? <span style="color:var(--accent);">+</span>
+          </summary>
+          <p style="margin-top:12px;color:var(--text2);line-height:1.7;">
+            Нужен <strong>Anthropic API ключ</strong> — зайди на console.anthropic.com, создай ключ, пополни баланс на $5. Этот ключ даёт агенту интеллект — ты платишь Anthropic напрямую, нам только за хостинг.
+          </p>
+        </details>
+        <details style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;cursor:pointer;">
+          <summary style="font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+            Что делает агент реально? <span style="color:var(--accent);">+</span>
+          </summary>
+          <p style="margin-top:12px;color:var(--text2);line-height:1.7;">
+            Ищет в интернете, читает сайты по ссылке, пишет и запускает Python код, помнит контекст между разговорами, анализирует фото и скрины, понимает голосовые сообщения.
+          </p>
+        </details>
+        <details style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;cursor:pointer;">
+          <summary style="font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+            Что будет после 3 дней триала? <span style="color:var(--accent);">+</span>
+          </summary>
+          <p style="margin-top:12px;color:var(--text2);line-height:1.7;">
+            Агент приостановится. Можешь оплатить $49/мес чтобы продолжить. Карта при регистрации не нужна.
+          </p>
+        </details>
+        <details style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;cursor:pointer;">
+          <summary style="font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+            Мои данные в безопасности? <span style="color:var(--accent);">+</span>
+          </summary>
+          <p style="margin-top:12px;color:var(--text2);line-height:1.7;">
+            Твой агент изолирован — никто другой не имеет к нему доступа. API ключ хранится зашифрованно и используется только твоим агентом.
+          </p>
+        </details>
+        <details style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;cursor:pointer;">
+          <summary style="font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+            Сколько я буду платить Anthropic? <span style="color:var(--accent);">+</span>
+          </summary>
+          <p style="margin-top:12px;color:var(--text2);line-height:1.7;">
+            Да, в любое время. Напиши /model — выбери модель, вставь ключ. Переключение занимает 30 секунд.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+<footer>
+  <div class="ft">
+    <a class="logo" href="/" style="display:flex;align-items:center;gap:10px;"><img src="/logo.jpg" width="36" height="36" style="border-radius:8px;" alt="">MyCloudBot</a>
+    <div class="ft-links">
+      <a href="#tasks">Возможности</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#compare">Сравнение</a>
+      <a href="https://t.me/mycloudbot_ai_bot" target="_blank">Telegram</a>
+      <a href="https://aistudio.google.com/apikey" target="_blank">Gemini ключ</a>
+    </div>
+    <div style="color:var(--text2);font-size:13px;">© 2026 MyCloudBot</div>
+  </div>
+</footer>
+
+<script>
+  window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>40));
+</script>
+</body>
+</html>
